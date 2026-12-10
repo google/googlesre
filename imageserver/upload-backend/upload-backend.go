@@ -48,7 +48,8 @@ import (
 var (
 	firestoreLatestPath   = flag.String("firestore_latest_path", "latest", "path for storing latest images")
 	firestoreLatestPhotos = flag.Uint("firestore_latest_photos", 10, "number of latest images to store")
-	firestoreProject      = flag.String("firestore_project", "", "firestore project to use for storing tags; if empty, redis_addr is used instead")
+	firestoreProject      = flag.String("firestore_project", "sre-classroom-image-server", "firestore project to use for storing tags")
+	firestoreDatabase     = flag.String("firestore_database", "(default)", "firestore database to use for storing tags")
 	firestoreDryRun       = flag.Bool("firestore_dry_run", false, "disable firestore writes")
 	listenPort            = flag.String("listen_port", ":8080", "start server on this port")
 	redisAddr             = flag.String("redis_addr", "localhost:6379", "redis address to use for storing tags when firestore_project is empty")
@@ -192,7 +193,7 @@ func (s *UploadPhotoServer) CreateMetadata(ctx context.Context, request *pb.Crea
 	}
 
 	start := time.Now()
-	meta, err := s.newMeta(ctx)
+	client, err := firestore.NewClientWithDatabase(ctx, *firestoreProject, *firestoreDatabase)
 	if err != nil {
 		glog.Errorf("metadata store failed: %v", err)
 		return nil, err
